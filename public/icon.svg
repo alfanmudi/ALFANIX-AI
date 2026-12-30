@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="96" fill="#0B0F17"/>
+  <defs>
+    <linearGradient id="alfinixGrad" x1="112" y1="128" x2="400" y2="384" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="52%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+  <path d="M174 352L256 154L338 352" stroke="url(#alfinixGrad)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M148 294C118 294 98 272 98 244C98 216 118 194 148 194C186 194 218 244 256 244C294 244 326 194 364 194C394 194 414 216 414 244C414 272 394 294 364 294C326 294 294 244 256 244C218 244 186 294 148 294Z" stroke="url(#alfinixGrad)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

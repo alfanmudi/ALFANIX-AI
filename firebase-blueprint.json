@@ -1,0 +1,283 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile record for an authenticated ALFINIX AI user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "FounderPresence": {
+      "title": "FounderPresence",
+      "description": "Publicly visible online/offline presence indicator controlled exclusively by the verified Founder.",
+      "type": "object",
+      "properties": {
+        "online": {
+          "type": "boolean"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "statusText": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["online", "displayName", "updatedAt"]
+    },
+    "FounderThread": {
+      "title": "FounderThread",
+      "description": "One-to-one live support and messaging thread between an authenticated user (ownerId == threadId) and the verified Founder.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ownerPhotoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"]
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "lastMessageType": {
+          "type": "string",
+          "enum": ["text", "voice"]
+        },
+        "lastSenderRole": {
+          "type": "string",
+          "enum": ["user", "founder"]
+        },
+        "unreadByFounder": {
+          "type": "boolean"
+        },
+        "unreadByUser": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "status",
+        "lastMessagePreview",
+        "lastMessageType",
+        "lastSenderRole",
+        "unreadByFounder",
+        "unreadByUser",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FounderMessage": {
+      "title": "FounderMessage",
+      "description": "Immutable text or voice message inside a FounderThread.",
+      "type": "object",
+      "properties": {
+        "threadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["user", "founder"]
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "voice"]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "audioId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "audioDuration": {
+          "type": "number"
+        },
+        "audioMimeType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "threadId",
+        "senderId",
+        "senderRole",
+        "senderName",
+        "type",
+        "text",
+        "createdAt"
+      ]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "Private ALFINIX AI conversation session owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "modelMode": {
+          "type": "string",
+          "enum": ["fast", "balanced", "deep"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "modelMode", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Single prompt or assistant reply inside a user's private AiConversation.",
+      "type": "object",
+      "properties": {
+        "convId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["convId", "ownerId", "role", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private user profiles readable only by the owning user or verified Founder."
+    },
+    "/founders/{founderUid}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Console-managed registry of verified Founder UIDs; read-only self-check, no client writes."
+    },
+    "/presence/founder": {
+      "schema": { "$ref": "FounderPresence" },
+      "description": "Public online/offline presence doc writable only by the verified Founder."
+    },
+    "/founderThreads/{threadId}": {
+      "schema": { "$ref": "FounderThread" },
+      "description": "Deterministic 1:1 threads keyed by ownerId == threadId."
+    },
+    "/founderThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "FounderMessage" },
+      "description": "Immutable live text and voice message subcollection for a FounderThread."
+    },
+    "/aiConversations/{convId}": {
+      "schema": { "$ref": "AiConversation" },
+      "description": "User-owned ALFINIX AI chat conversation headers."
+    },
+    "/aiConversations/{convId}/messages/{messageId}": {
+      "schema": { "$ref": "AiMessage" },
+      "description": "User-owned ALFINIX AI chat messages."
+    }
+  }
+}
