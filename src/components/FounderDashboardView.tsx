@@ -39,8 +39,21 @@ import { VoiceMessagePlayer } from './VoiceMessagePlayer';
 type ThreadFilter = 'all' | 'open' | 'unread' | 'resolved';
 
 export function FounderDashboardView() {
-  const { user, authReady, isFounder, roleLoading, publicConfig, signInWithGoogle, signingIn, getIdToken } =
-    useAuth();
+  const {
+    user,
+    authReady,
+    isFounder,
+    roleLoading,
+    roleReason,
+    roleError,
+    authError,
+    publicConfig,
+    signInWithGoogle,
+    logout,
+    signingIn,
+    getIdToken,
+    refreshRole,
+  } = useAuth();
 
   const [threads, setThreads] = useState<FounderThread[]>([]);
   const [loadingThreads, setLoadingThreads] = useState(false);
@@ -261,6 +274,19 @@ export function FounderDashboardView() {
   }
 
   if (!user || !isFounder) {
+    const description = !user
+      ? 'Sign in with the verified Founder Google account to manage live user conversations and control online presence.'
+      : roleReason === 'email_unverified'
+        ? `Your signed-in account (${user.email || 'current account'}) does not have a verified email yet. Verify your email address and click Refresh access.`
+        : roleReason === 'auth_error' || roleReason === 'network_error'
+          ? roleError || 'Could not verify Founder access with the server. Please retry.'
+          : `The account ${user.email || 'currently signed in'} is not authorized as the verified ALFINIX AI Founder. All user messages remain strictly private.`;
+
+    const handleSwitchAccount = async () => {
+      await logout();
+      await signInWithGoogle();
+    };
+
     return (
       <div className="h-full flex items-center justify-center p-6">
         <div className="max-w-md w-full rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131A26] p-7 text-center animate-fade-in-up">
@@ -271,11 +297,14 @@ export function FounderDashboardView() {
             Founder Access Only
           </h1>
           <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            {user
-              ? 'This account is not authorized as the verified ALFINIX AI Founder. All user messages remain strictly private.'
-              : 'Sign in with the verified Founder Google account to manage live user conversations and control online presence.'}
+            {description}
           </p>
-          {!user && (
+          {authError && (
+            <p className="mt-3 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-2.5 text-left text-xs text-rose-600 dark:text-rose-300 leading-relaxed break-words">
+              {authError}
+            </p>
+          )}
+          {!user ? (
             <button
               type="button"
               onClick={() => void signInWithGoogle()}
@@ -285,6 +314,23 @@ export function FounderDashboardView() {
               {signingIn ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               Sign in with Google
             </button>
+          ) : (
+            <div className="mt-6 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => void refreshRole()}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-500 text-white text-sm font-semibold hover:opacity-95 transition-opacity cursor-pointer"
+              >
+                Refresh access
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSwitchAccount()}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                Switch Google account
+              </button>
+            </div>
           )}
         </div>
       </div>

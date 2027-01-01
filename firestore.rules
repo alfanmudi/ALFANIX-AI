@@ -36,7 +36,7 @@ service cloud.firestore {
 
     function isFounder() {
       return isVerifiedUser() && (
-        request.auth.token.email == 'mudijoseph2@gmail.com'
+        request.auth.token.email == 'alfanmudi02@gmail.com'
         || exists(/databases/$(database)/documents/founders/$(request.auth.uid))
       );
     }

@@ -78,7 +78,7 @@ function saveGuestChats(chats: AiConversation[]): void {
 }
 
 export default function App() {
-  const { user, authReady, isFounder, signInWithGoogle, logout, signingIn } = useAuth();
+  const { user, authReady, isFounder, signInWithGoogle, logout, signingIn, authError } = useAuth();
   const pwa = usePWAInstall();
   const isOnline = useOnlineStatus();
 
@@ -699,15 +699,22 @@ export default function App() {
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => void signInWithGoogle()}
-              disabled={signingIn}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-60"
-            >
-              <LogIn className="w-4 h-4" />
-              Sign in with Google
-            </button>
+            <div className="space-y-2">
+              {authError && (
+                <p className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-600 dark:text-rose-300 leading-relaxed break-words">
+                  {authError}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => void signInWithGoogle()}
+                disabled={signingIn}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <LogIn className="w-4 h-4" />
+                {signingIn ? 'Signing in…' : 'Sign in with Google'}
+              </button>
+            </div>
           )}
         </div>
       </aside>

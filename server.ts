@@ -24,8 +24,33 @@ try {
   firebaseProjectId = '';
 }
 
-const DEFAULT_FOUNDER_EMAIL = 'mudijoseph2@gmail.com';
-const FOUNDER_EMAIL = (process.env.FOUNDER_EMAIL?.trim() || DEFAULT_FOUNDER_EMAIL).toLowerCase();
+const DEFAULT_FOUNDER_EMAIL = 'alfanmudi02@gmail.com';
+
+function normalizeEmail(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim()
+    .toLowerCase();
+}
+
+function getFounderEmails(): Set<string> {
+  const configured = process.env.FOUNDER_EMAIL || '';
+  const list = configured
+    .split(',')
+    .map(normalizeEmail)
+    .filter(Boolean);
+  if (list.length === 0) {
+    return new Set([DEFAULT_FOUNDER_EMAIL]);
+  }
+  return new Set(list);
+}
+
+function isFounderEmail(email: string): boolean {
+  const normalized = normalizeEmail(email);
+  if (!normalized) return false;
+  return getFounderEmails().has(normalized);
+}
 
 // JWKS client for Google Firebase Auth public signing keys (no IAM required)
 const firebaseJWKS = createRemoteJWKSet(
@@ -130,20 +155,21 @@ function extractGeminiError(err: unknown): { status: number; message: string } {
   return { status: status >= 400 && status < 600 ? status : 500, message: rawMsg };
 }
 
-async function requireFirebaseAuth(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
+type AuthVerifyResult =
+  | { ok: true; user: VerifiedUser }
+  | { ok: false; status: number; error: string; code: 'not_configured' | 'missing_token' | 'invalid_id' | 'invalid_token' };
+
+async function verifyFirebaseToken(req: Request): Promise<AuthVerifyResult> {
   if (!firebaseProjectId) {
-    res.status(503).json({ error: 'Authentication backend is not configured.' });
-    return;
+    return { ok: false, status: 503, error: 'Authentication backend is not configured.', code: 'not_configured' };
   }
   const header = req.headers.authorization || '';
   if (!header.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Sign in required.' });
-    return;
+    return { ok: false, status: 401, error: 'Sign in required.', code: 'missing_token' };
   }
   const token = header.slice('Bearer '.length).trim();
   if (!token) {
-    res.status(401).json({ error: 'Missing authentication token.' });
-    return;
+    return { ok: false, status: 401, error: 'Missing authentication token.', code: 'missing_token' };
   }
   try {
     const { payload } = await jwtVerify(token, firebaseJWKS, {
@@ -158,32 +184,47 @@ async function requireFirebaseAuth(req: AuthedRequest, res: Response, next: Next
       name?: string;
     };
     const uid = typeof claims.user_id === 'string' ? claims.user_id : typeof claims.sub === 'string' ? claims.sub : '';
-    const email = typeof claims.email === 'string' ? claims.email.toLowerCase() : '';
+    const email = typeof claims.email === 'string' ? normalizeEmail(claims.email) : '';
     const emailVerified = claims.email_verified === true;
     if (!uid || !ID_PATTERN.test(uid)) {
-      res.status(401).json({ error: 'Invalid user identifier.' });
-      return;
+      return { ok: false, status: 401, error: 'Invalid user identifier.', code: 'invalid_id' };
     }
-    if (!emailVerified) {
-      res.status(403).json({ error: 'A verified email account is required.' });
-      return;
-    }
-    req.user = {
-      uid,
-      email,
-      emailVerified,
-      name: typeof claims.name === 'string' && claims.name.trim() ? claims.name.trim().slice(0, 80) : 'User',
-      isFounder: email === FOUNDER_EMAIL,
+    return {
+      ok: true,
+      user: {
+        uid,
+        email,
+        emailVerified,
+        name: typeof claims.name === 'string' && claims.name.trim() ? claims.name.trim().slice(0, 80) : 'User',
+        isFounder: emailVerified && isFounderEmail(email),
+      },
     };
-    next();
   } catch {
-    res.status(401).json({ error: 'Invalid or expired session. Please sign in again.' });
+    return { ok: false, status: 401, error: 'Invalid or expired session. Please sign in again.', code: 'invalid_token' };
   }
+}
+
+async function requireFirebaseAuth(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
+  const result = await verifyFirebaseToken(req);
+  if (!result.ok) {
+    res.status(result.status).json({ error: result.error });
+    return;
+  }
+  if (!result.user.emailVerified) {
+    res.status(403).json({ error: 'A verified email account is required.' });
+    return;
+  }
+  req.user = result.user;
+  next();
 }
 
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
+app.use((_req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  next();
+});
 app.use(express.json({ limit: '8mb' }));
 
 // Public safe runtime configuration (never exposes private keys or Founder email)
@@ -199,10 +240,23 @@ app.get('/api/config/public', (_req: Request, res: Response) => {
 });
 
 // Verify caller's Founder status server-side without revealing the Founder email
-app.get('/api/auth/role', requireFirebaseAuth, (req: AuthedRequest, res: Response) => {
+app.get('/api/auth/role', async (req: Request, res: Response) => {
+  const result = await verifyFirebaseToken(req);
+  if (!result.ok) {
+    res.status(result.status).json({ error: result.error, code: result.code });
+    return;
+  }
+  const { uid, emailVerified, isFounder } = result.user;
+  const reason = !emailVerified
+    ? 'email_unverified'
+    : isFounder
+      ? 'verified_founder'
+      : 'not_founder';
   res.json({
-    uid: req.user!.uid,
-    isFounder: req.user!.isFounder,
+    uid,
+    isFounder,
+    emailVerified,
+    reason,
   });
 });
 

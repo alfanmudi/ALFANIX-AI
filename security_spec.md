@@ -1,7 +1,7 @@
 # ALFINIX AI Security Specification
 
 ## 1. Data Invariants
-1. A verified Founder is determined exclusively via `request.auth.token.email_verified == true` matching the configured Founder email (`mudijoseph2@gmail.com`) or existence in the console-managed `/founders/{uid}` collection.
+1. A verified Founder is determined exclusively via `request.auth.token.email_verified == true` matching the configured Founder email (`alfanmudi02@gmail.com`) or existence in the console-managed `/founders/{uid}` collection.
 2. Clients cannot write to `/founders/{uid}` or assign themselves `role` / `isFounder` fields on `/users/{uid}`.
 3. Public `/presence/founder` holds zero PII and can only be mutated by the verified Founder with `updatedAt == request.time`.
 4. Every `/founderThreads/{threadId}` enforces `threadId == ownerId`. Regular users can only read, create, and update their own thread (`request.auth.uid == threadId`).
@@ -11,7 +11,7 @@
 8. All timestamps (`createdAt`, `updatedAt`) are strictly verified against `request.time`.
 
 ## 2. Dirty Dozen Adversarial Payloads (Expected: PERMISSION_DENIED)
-1. **Unverified Founder email spoof**: Auth token `email: "mudijoseph2@gmail.com"`, `email_verified: false` writing `/presence/founder`.
+1. **Unverified Founder email spoof**: Auth token `email: "alfanmudi02@gmail.com"`, `email_verified: false` writing `/presence/founder`.
 2. **Regular user Founder-role claim**: Creating `/founders/{attackerUid}` from client SDK.
 3. **Self-assigned privilege shadow field**: Creating `/users/{uid}` with `{ ..., isFounder: true }`.
 4. **Founder presence hijacking**: Non-Founder updating `/presence/founder` to `{ online: true }`.

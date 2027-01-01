@@ -322,7 +322,9 @@ export function TalkToFounderView({
             </p>
 
             {authError && (
-              <p className="mt-3 text-xs text-rose-600 dark:text-rose-400">{authError}</p>
+              <p className="mt-4 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-2.5 text-left text-xs text-rose-600 dark:text-rose-300 leading-relaxed break-words">
+                {authError}
+              </p>
             )}
 
             <button
